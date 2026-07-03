@@ -1,0 +1,55 @@
+Act as an expert full-stack engineer specializing in Python (FastAPI), modern semantic HTML5/CSS, and robust system design. 
+
+We are building a comprehensive "Healthcare Appointment & Follow-up Manager" from scratch. You must create the complete project layout, backend files, frontend templates, and documentation according to the specifications below.
+
+### 1. Stack Specifications
+- Backend: FastAPI (Python 3.11+), Uvicorn, SQLAlchemy (with SQLite for local development).
+- Frontend: HTML5, CSS3, Vanilla JavaScript (Fetch API, local storage for JWT tokens). Jinja2 for server-side template rendering where applicable, but heavily driven by API endpoints.
+- Utilities: Pydantic v2, Python-Jose (JWT Auth), passlib (password hashing).
+- Integrations: Mocked/Stubbed endpoints for Google Calendar API OAuth2 and SendGrid/Mailgun Email service (built with a reliable background task queue retry logic pattern in Python).
+
+### 2. Complete Project Architecture to Generate
+Please generate the code for every file listed in this structure:
+my-healthcare-app/
+│
+├── main.py                  # FastAPI Application Factory & App initialization
+├── config.py                # Environment configuration & Pydantic BaseSettings
+├── database.py              # SQLAlchemy connection, session management
+├── models.py                # DB Schema (User, DoctorProfile, Slot, Appointment, MedicalRecord)
+├── schemas.py               # Pydantic validation schemas
+│
+├── routers/
+│   ├── auth.py              # Login, Registration, RBAC Middleware (Patient, Doctor, Admin)
+│   ├── admin.py             # Doctor profile CRUD, leave setting management
+│   ├── patient.py           # Doctor search, slot selection, symptom submission, booking
+│   ├── doctor.py            # Dashboard, pre-visit summary viewer, post-visit note submission
+│   └── integrations.py      # LLM wrappers, Mock Email, and Mock Google Calendar API routes
+│
+├── services/
+│   ├── llm_service.py       # LLM prompt processing & graceful fallback handling
+│   └── background_jobs.py   # Medication reminder engine & failed notification retries
+│
+├── templates/               # Frontend HTML Files
+│   ├── base.html            # Core layout, CSS styling injection, and shared navigation
+│   ├── login.html           # Unified login/register screen
+│   ├── admin_dash.html      # Admin portal (Manage doctors, leaves, see logs)
+│   ├── patient_dash.html    # Patient portal (Search specialization, view slots, input symptoms, book)
+│   └── doctor_dash.html     # Doctor portal (Pre-visit LLM summary, post-visit input)
+│
+├── static/
+│   ├── css/style.css        # Clean, accessible medical dashboard CSS UI
+│   └── js/app.js            # Frontend router, JWT token handler, API call management
+│
+├── .env.example             # Template for secrets
+└── README.md                # System design write-up, API docs, DB schema, setup instructions
+
+### 3. Core Implementation Rules & Logic Needed in Code
+
+- Concurrency & Double-Booking Prevention: In `routers/patient.py`, use SQLAlchemy's `with_for_update()` on the Slot selection query during booking to implement pessimistic locking. Ensure no two patients can claim the same slot simultaneously.
+- Doctor Leave Management: If an admin marks a doctor on leave, query all active appointments for that doctor on that date, update their status to "Cancelled", and route them to the background worker to trigger notification tasks.
+- LLM Prompts & Fallbacks:
+  * Pre-visit prompt: "Analyse these symptoms and return: urgency level (Low / Medium / High), chief complaint, and three suggested questions for the doctor. Symptoms: <symptoms>"
+  * Post-visit prompt: "Convert these clinical notes into a patient-friendly summary with medication schedule and follow-up steps: <notes>"
+  * Wrap LLM calls in a try-except block. If it fails, store a structured default string ("Summary temporarily unavailable") so the application flow never crashes.
+
+Please write out the code clean, modularly, and completely. Do not use placeholders like `# TODO: implement later`. Provide the files step-by-step or compile them fully.

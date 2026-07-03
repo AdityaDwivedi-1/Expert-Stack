@@ -1,0 +1,1 @@
+- [Healthcare stack decisions](healthcare-stack.md) — JWT in localStorage, pessimistic locking for bookings, LLM fallback pattern, date column gotcha with zod.coerce.date()
